@@ -145,10 +145,19 @@ async function startServer() {
 
         app.get('/page/:page', async (req, res) => {
             try {
-                const pcc = await getAll();
-                const page = parseInt(req.params.page, 10);
+                // 直接在 DB 分頁（publish 有 index）。舊版 getAll() 會把整個 pcc 集合（3GB+）載入記憶體，導致 heap OOM
+                const MAX_PAGE = 1000;
                 const perPage = 30;
-                res.send(pcc.slice(page * perPage, (page + 1) * perPage));
+                const page = parseInt(req.params.page, 10);
+                if (!Number.isInteger(page) || page < 0 || page > MAX_PAGE) {
+                    return res.status(400).send("Invalid page");
+                }
+                const pcc = await db.collection('pcc').find({})
+                    .sort({ publish: -1 })
+                    .skip(page * perPage)
+                    .limit(perPage)
+                    .toArray();
+                res.send(pcc);
             } catch (err) {
                 console.error("/page/:page error:", err);
                 res.status(500).send("Error processing request");
