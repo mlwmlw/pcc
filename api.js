@@ -372,9 +372,14 @@ async function startServer() {
             let end = dayjs("20300101 00:00:00", 'YYYYMMDD HH:mm:ss').toDate();
             const year = req.query.year;
             let month = req.query.month;
+            // 不合法的 year/month 會讓 toISOString() 在 try 外丟 RangeError，請求會掛住不回應
+            if ((year !== undefined && !/^\d{4}$/.test(year)) ||
+                (month !== undefined && !/^(0?[1-9]|1[0-2])$/.test(month))) {
+                return res.status(400).send("Invalid year or month");
+            }
 
             if (month && parseInt(month, 10) < 10) {
-                month = '0' + month;
+                month = '0' + parseInt(month, 10);
             }
             if (year && month) {
                 start = dayjs(`${year}${month}01 00:00:00`, 'YYYYMMDD HH:mm:ss').toDate();
@@ -426,8 +431,11 @@ async function startServer() {
                 const year = parseInt(req.params.year, 10);
                 const start = new Date(year, 0, 1);
                 const end = new Date(year, 11, 31);
-                const sortOrder = {};
-                sortOrder[req.params.order || "sum"] = -1;
+                const order = req.params.order || "sum";
+                if (!['sum', 'count'].includes(order)) {
+                    return res.status(400).send("Invalid order");
+                }
+                const sortOrder = { [order]: -1 };
                 
                 const matchCriteria = { "award.merchants._id": { $ne: "" } };
                 if (year) { // Only apply date filter if year is provided and valid
@@ -1054,7 +1062,7 @@ async function startServer() {
             }
         });
 
-        http.createServer(app).listen(app.get('port'), () => {
+        http.createServer(app).listen(app.get('port'), process.env.HOST || '127.0.0.1', () => {
             console.log('Express server listening on port ' + app.get('port'));
         });
 

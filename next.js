@@ -21,7 +21,7 @@ app.prepare().then(() => {
 
     // 其他 /api/* 都 proxy
     return createProxyMiddleware({
-      target: "http://localhost:8888/",
+      target: "http://127.0.0.1:8888/",
       changeOrigin: true,
       pathRewrite: {
         '^/api': '',
@@ -35,7 +35,7 @@ app.prepare().then(() => {
   });
 
   const port = process.env.PORT || 8890;
-  server.listen(port, (err) => {
+  server.listen(port, process.env.HOST || '127.0.0.1', (err) => {
     if (err) throw err;
     console.log(`> Ready on http://localhost:${port}`);
   });
