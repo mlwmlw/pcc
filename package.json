@@ -1,7 +1,7 @@
 {
   "name": "pcc",
   "version": "0.0.1",
-  "description": "pcc.gov.tw === example: http://pcc.mlwmlw.org/page/0",
+  "description": "Taiwan government procurement (PCC) tender & award data explorer and open API",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -16,7 +16,7 @@
     "url": "https://github.com/mlwmlw/pcc.git"
   },
   "author": "mlwmlw",
-  "license": "GPL",
+  "license": "GPL-3.0-or-later",
   "bugs": {
     "url": "https://github.com/mlwmlw/pcc/issues"
   },
