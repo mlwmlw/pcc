@@ -125,7 +125,7 @@ export default class extends React.Component {
       <div className="min-w-6xl max-w-screen-lg px-4 mx-auto">
       <div className="container starter-template">
         <Head>
-        <title>{title} - 開放政府標案</title>
+        <title>{`${title} - 開放政府標案`}</title>
         <meta name="description"
         content={desc}/>
         <meta property="og:description"

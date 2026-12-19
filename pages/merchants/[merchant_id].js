@@ -90,6 +90,18 @@ const getMerchant = async (merchant_id) => {
   merchant_id = encodeURIComponent(merchant_id);
   const merchant_res = await fetch(getApiUrl(`/merchant/${merchant_id}`));
   const merchant = await merchant_res.json()
+  if (!merchant || !merchant.tenders || (!merchant._id && merchant.tenders.length == 0)) {
+    return null;
+  }
+  if (!merchant.name) {
+    // merchants 集合沒有這家廠商時，從得標紀錄補名稱
+    const id = decodeURIComponent(merchant_id);
+    for (const t of merchant.tenders) {
+      const m = ((t.award && t.award.merchants) || []).find(m => m._id == id || m.name == id);
+      if (m && m.name) { merchant.name = m.name; break; }
+    }
+    if (!merchant.name) return null;
+  }
   const lookalike = await fetch(getApiUrl(`/lookalike/${merchant_id}`));
   const merchants = await lookalike.json()
 
@@ -105,6 +117,9 @@ const getMerchant = async (merchant_id) => {
 export const getServerSideProps = async (context) => {
   const { merchant_id } = context.query;
   const props = await getMerchant(merchant_id)
+  if (!props) {
+    return { notFound: true };
+  }
 
   if( props.merchant._id && props.merchant._id != merchant_id) {
     return {
@@ -413,7 +428,7 @@ export default function Page({merchant, years, merchant_id, merchants, directors
   return (
     <div className="min-w-6xl max-w-screen-lg px-4 mx-auto">
       <Head>
-      <title>{title} - 開放政府標案</title>
+      <title>{`${title} - 開放政府標案`}</title>
       <meta name="description" content={desc}/>
       <meta property="og:title" content={title + ' - 開放政府標案'}/>
       <meta property="og:description" content={desc}/>
