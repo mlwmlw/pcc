@@ -46,14 +46,16 @@
                    (標案、廠商、機關)   (搜尋、統計)
                            ▲               ▲
                            │               │
-  pcc-api.openfun.app ─▶ parse_openfun.php ─┘ pcc_to_clickhouse.js
-                                              pcc_unit_clickhouse.js
+                    parse_2022.php   pcc_to_clickhouse.js
+                           ▲         pcc_unit_clickhouse.js
+                           │         （從 MongoDB 同步）
+                    web.pcc.gov.tw
 ```
 
 - **前端**：Next.js（Pages Router）、Chakra UI / NextUI、Tailwind CSS，圖表用 Nivo 與 Recharts。
 - **API**：Express，處理查詢與彙總，用 nodejieba 做中文斷詞。
 - **資料庫**：MongoDB 存原始標案、廠商、機關資料；ClickHouse 負責關鍵字搜尋與大量統計查詢。
-- **資料匯入**：PHP 爬取與正規化公告資料寫入 MongoDB，再由 Node 腳本同步到 ClickHouse。
+- **資料匯入**：PHP 爬取政府電子採購網公告、正規化後寫入 MongoDB，再由 Node 腳本同步到 ClickHouse。
 
 ## 環境需求
 
@@ -124,25 +126,15 @@ npm run next-pm2   # 以 pm2 啟動前端（port 8890）
 
 ### 1. 抓取公告寫入 MongoDB
 
-資料來源是 [OpenFun](https://pcc-api.openfun.app/) 整理的政府電子採購網 API。
+`parse_2022.php` 直接爬政府電子採購網的每日公告，解析後寫入 MongoDB。
 
 ```bash
 # 匯入今天的公告
-php parse_openfun.php
+php parse_2022.php
 
-# 從 20241201 起匯入 7 天
-php parse_openfun.php 20241201 7
+# 匯入 20241201 往前共 7 天（20241125 ~ 20241201）
+php parse_2022.php 20241201 7
 ```
-
-可用環境變數：
-
-| 變數 | 說明 |
-| --- | --- |
-| `DRY_RUN=1` | 只抓取與解析，不寫入 MongoDB |
-| `REFRESH=1` | 忽略本機快取，重新向 API 取資料 |
-| `MAX_RECORDS=N` | 每天最多處理 N 筆，測試用 |
-
-抓到的原始 JSON 會快取在 `list_openfun/` 與 `tender_openfun/`。
 
 ### 2. 同步到 ClickHouse
 
@@ -156,7 +148,7 @@ node pcc_unit_clickhouse.js   # 機關資料
 ### 3. 排程範例
 
 ```cron
-00 09 * * * cd /path/to/pcc && php parse_openfun.php
+30 09 * * * cd /path/to/pcc && php parse_2022.php
 00 10 * * * /usr/bin/node /path/to/pcc/pcc_to_clickhouse.js
 15 11 * * * /usr/bin/node /path/to/pcc/pcc_unit_clickhouse.js
 15 10 * * * php /path/to/pcc/report.php
@@ -218,14 +210,14 @@ pcc/
 ├── pages/                  Next.js 頁面與 og-image API
 ├── components/             共用 React 元件
 ├── utils/                  前端工具函式
-├── parse_openfun.php       從 OpenFun API 匯入公告
+├── parse_2022.php          爬取政府電子採購網公告寫入 MongoDB
 ├── pcc_to_clickhouse.js    MongoDB → ClickHouse 標案同步
 ├── pcc_unit_clickhouse.js  MongoDB → ClickHouse 機關同步
 ├── report.php / report.ls  每月統計報表
 └── web/                    舊版前端（gulp + jade），已由 Next.js 取代
 ```
 
-`*.ls`（LiveScript）、`parse.php`、`parse_2022.php` 與 `web/` 是早期直接爬政府電子採購網的版本，保留作為參考，目前線上服務不再使用。
+`*.ls`（LiveScript）、`parse.php` 與 `web/` 是早期直接爬政府電子採購網的版本，保留作為參考，目前線上服務不再使用。
 
 ## 參與貢獻
 
@@ -238,7 +230,7 @@ pcc/
 
 ## 資料來源與免責聲明
 
-採購資料來自行政院公共工程委員會[政府電子採購網](https://web.pcc.gov.tw/)，經 [OpenFun pcc-api](https://pcc-api.openfun.app/) 取得。本站僅重新整理公開資訊，實際內容請以政府電子採購網公告為準。
+採購資料來自行政院公共工程委員會[政府電子採購網](https://web.pcc.gov.tw/)。本站僅重新整理公開資訊，實際內容請以政府電子採購網公告為準。
 
 ## 授權
 
