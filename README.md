@@ -207,17 +207,19 @@ Base URL：`https://pcc.mlwmlw.org/api`，回傳格式都是 JSON。
 pcc/
 ├── api.js                  Express REST API
 ├── next.js                 正式環境前端 server（Next.js + API proxy）
+├── next.config.js          Next.js 設定（rewrites、transpilePackages）
 ├── pages/                  Next.js 頁面與 og-image API
+├── app/                    Next.js App Router（layout、404）
 ├── components/             共用 React 元件
 ├── utils/                  前端工具函式
+├── web/assets/             靜態檔（CSS、圖片），以 /static 提供
+├── web/views/news.md       /news API 使用的公告內容
 ├── parse_2022.php          爬取政府電子採購網公告寫入 MongoDB
 ├── pcc_to_clickhouse.js    MongoDB → ClickHouse 標案同步
 ├── pcc_unit_clickhouse.js  MongoDB → ClickHouse 機關同步
-├── report.php / report.ls  每月統計報表
-└── web/                    舊版前端（gulp + jade），已由 Next.js 取代
+├── report.php / report.ls  機關每月統計（LiveScript，需要 lsc），供 /stats 頁使用
+└── check_merchant.js       廠商資料檢查腳本
 ```
-
-`*.ls`（LiveScript）、`parse.php` 與 `web/` 是早期直接爬政府電子採購網的版本，保留作為參考，目前線上服務不再使用。
 
 ## 參與貢獻
 

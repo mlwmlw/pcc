@@ -12,10 +12,6 @@ module.exports = {
         //     destination: 'http://localhost:8888/:path*' // Proxy to Backend
         // },
         {
-            source: '/static/:path*',
-            destination: 'http://localhost:8889/assets/:path*' // Proxy to Backend
-        },
-        {
             source: '/date/tender',
             destination: `/date/tender/0`, // Proxy to Backend
         },
