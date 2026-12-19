@@ -8,7 +8,7 @@ export default function Document() {
     return (
       <Html className="text-[15px]">
         <Head>
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/static/favicon.ico" />
         <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
         <script
             dangerouslySetInnerHTML={{
